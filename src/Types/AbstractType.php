@@ -23,4 +23,15 @@ abstract class AbstractType
     {
         return $values;
     }
+
+    /**
+     * Prepare/transform values compared with LIKE.
+     *
+     * @param  array  $values
+     * @return array
+     */
+    public function prepareLike(array $values): array
+    {
+        return $this->prepare($values);
+    }
 }

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Asseco\JsonQueryBuilder;
 
 use Asseco\JsonQueryBuilder\Config\TypesConfig;
+use Asseco\JsonQueryBuilder\SearchCallbacks\Contains;
+use Asseco\JsonQueryBuilder\SearchCallbacks\EndsWith;
+use Asseco\JsonQueryBuilder\SearchCallbacks\StartsWith;
 use Asseco\JsonQueryBuilder\Types\AbstractType;
 
 class CategorizedValues
@@ -87,10 +90,17 @@ class CategorizedValues
      */
     public function format()
     {
-        $this->and = $this->type->prepare($this->and);
-        $this->andLike = $this->type->prepare($this->andLike);
-        $this->not = $this->type->prepare($this->not);
-        $this->notLike = $this->type->prepare($this->notLike);
+        $prepare = $this->isLikeOperator() ? 'prepareLike' : 'prepare';
+
+        $this->and = $this->type->{$prepare}($this->and);
+        $this->andLike = $this->type->prepareLike($this->andLike);
+        $this->not = $this->type->{$prepare}($this->not);
+        $this->notLike = $this->type->prepareLike($this->notLike);
+    }
+
+    protected function isLikeOperator(): bool
+    {
+        return in_array($this->searchParser->operator ?? null, [Contains::operator(), StartsWith::operator(), EndsWith::operator()], true);
     }
 
     protected function isNegated($splitValue): bool
