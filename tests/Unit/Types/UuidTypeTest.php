@@ -86,7 +86,7 @@ class UuidTypeTest extends TestCase
     #[\PHPUnit\Framework\Attributes\Test]
     public function invalid_value_passes_unchanged_outside_postgres()
     {
-        config(['database.default' => 'sqlite']);
+        config(['database.default' => 'mysql']);
 
         $this->assertSame(['ABC-1'], (new UuidType())->prepare(['ABC-1']));
     }
