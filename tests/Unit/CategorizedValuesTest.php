@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Asseco\JsonQueryBuilder\Tests\Unit\Parsers;
 
 use Asseco\JsonQueryBuilder\CategorizedValues;
+use Asseco\JsonQueryBuilder\Exceptions\JsonQueryBuilderException;
 use Asseco\JsonQueryBuilder\SearchParser;
 use Asseco\JsonQueryBuilder\Tests\TestCase;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class CategorizedValuesTest extends TestCase
 {
@@ -100,5 +102,45 @@ class CategorizedValuesTest extends TestCase
         $categorizedValues = new CategorizedValues($this->searchParser);
 
         $this->assertEquals(['%456', '789%'], $categorizedValues->andLike);
+    }
+
+    public static function partialUuidSearches(): array
+    {
+        return [
+            'like both sides' => ['=', '%9f1c%', 'andLike'],
+            'like suffix' => ['=', '9f1c%', 'andLike'],
+            'negated like' => ['=', '!%9f1c%', 'notLike'],
+            'not equals like' => ['!=', '%9f1c%', 'andLike'],
+            'contains' => ['contains', '9f1c', 'and'],
+            'starts with' => ['starts_with', '9f1c', 'and'],
+            'ends with' => ['ends_with', '9f1c', 'and'],
+        ];
+    }
+
+    #[DataProvider('partialUuidSearches')]
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function partial_uuid_values_are_not_rejected(string $operator, string $value, string $category)
+    {
+        config(['database.default' => 'pgsql']);
+        $this->searchParser->type = 'uuid';
+        $this->searchParser->operator = $operator;
+        $this->searchParser->values = [$value];
+
+        $categorizedValues = new CategorizedValues($this->searchParser);
+
+        $this->assertEquals([ltrim($value, '!')], $categorizedValues->{$category});
+    }
+
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function exact_non_uuid_value_is_rejected_on_postgres()
+    {
+        config(['database.default' => 'pgsql']);
+        $this->searchParser->type = 'uuid';
+        $this->searchParser->operator = '=';
+        $this->searchParser->values = ['ABC-1'];
+
+        $this->expectException(JsonQueryBuilderException::class);
+
+        new CategorizedValues($this->searchParser);
     }
 }

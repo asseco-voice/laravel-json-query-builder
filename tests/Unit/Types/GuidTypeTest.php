@@ -12,6 +12,13 @@ class GuidTypeTest extends TestCase
 {
     private const VALID = '9f1c2b3e-4d5a-4b6c-8d7e-0123456789ab';
 
+    public function setUp(): void
+    {
+        parent::setUp();
+
+        config(['database.default' => 'pgsql']);
+    }
+
     #[\PHPUnit\Framework\Attributes\Test]
     public function name_is_guid()
     {

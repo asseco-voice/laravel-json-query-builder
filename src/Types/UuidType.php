@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Asseco\JsonQueryBuilder\Types;
 
 use Asseco\JsonQueryBuilder\Exceptions\JsonQueryBuilderException;
+use Illuminate\Support\Facades\DB;
 
 class UuidType extends AbstractType
 {
-    protected const PATTERN = '/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32}|\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\})$/iD';
+    protected const PATTERN = '/^(\{)?[0-9a-f]{4}(?:-?[0-9a-f]{4}){7}(?(1)\})$/iD';
 
     public static function name(): string
     {
@@ -23,12 +24,25 @@ class UuidType extends AbstractType
      */
     public function prepare(array $values): array
     {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            return $values;
+        }
+
         foreach ($values as $value) {
             if (!preg_match(static::PATTERN, (string) $value)) {
                 throw new JsonQueryBuilderException('Wrong argument type provided');
             }
         }
 
+        return $values;
+    }
+
+    /**
+     * @param  array  $values
+     * @return array
+     */
+    public function prepareLike(array $values): array
+    {
         return $values;
     }
 }
