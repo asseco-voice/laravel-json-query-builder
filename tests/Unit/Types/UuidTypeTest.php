@@ -19,12 +19,32 @@ class UuidTypeTest extends TestCase
         $this->assertSame([self::VALID], (new UuidType())->prepare([self::VALID]));
     }
 
+    public static function validForms(): array
+    {
+        return [
+            'uppercase' => ['9F1C2B3E-4D5A-4B6C-8D7E-0123456789AB'],
+            'no hyphens' => ['9f1c2b3e4d5a4b6c8d7e0123456789ab'],
+            'braced' => ['{' . self::VALID . '}'],
+        ];
+    }
+
+    #[DataProvider('validForms')]
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function accepted_forms_pass_unchanged(string $value)
+    {
+        $this->assertSame([$value], (new UuidType())->prepare([$value]));
+    }
+
     public static function invalidValues(): array
     {
         return [
             'not a uuid' => ['ABC-1'],
             'number' => ['12345'],
+            'trailing newline' => [self::VALID . "\n"],
             'empty' => [''],
+            'opening brace only' => ['{' . self::VALID],
+            'closing brace only' => [self::VALID . '}'],
+            '31 hex' => ['9f1c2b3e4d5a4b6c8d7e0123456789a'],
         ];
     }
 

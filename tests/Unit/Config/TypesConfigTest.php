@@ -8,6 +8,7 @@ use Asseco\JsonQueryBuilder\Config\TypesConfig;
 use Asseco\JsonQueryBuilder\Tests\TestCase;
 use Asseco\JsonQueryBuilder\Types\BooleanType;
 use Asseco\JsonQueryBuilder\Types\GenericType;
+use Asseco\JsonQueryBuilder\Types\GuidType;
 use Asseco\JsonQueryBuilder\Types\UuidType;
 use Exception;
 
@@ -47,6 +48,15 @@ class TypesConfigTest extends TestCase
 
         $this->assertEquals(new UuidType(),
             $typesConfig->getTypeClassFromTypeName('uuid'));
+    }
+
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function it_returns_guid_type()
+    {
+        $typesConfig = new TypesConfig();
+
+        $this->assertEquals(new GuidType(),
+            $typesConfig->getTypeClassFromTypeName('guid'));
     }
 
     #[\PHPUnit\Framework\Attributes\Test]
