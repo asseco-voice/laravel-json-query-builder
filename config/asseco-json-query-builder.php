@@ -23,6 +23,7 @@ use Asseco\JsonQueryBuilder\SearchCallbacks\NotEquals;
 use Asseco\JsonQueryBuilder\SearchCallbacks\StartsWith;
 use Asseco\JsonQueryBuilder\Types\BooleanType;
 use Asseco\JsonQueryBuilder\Types\GenericType;
+use Asseco\JsonQueryBuilder\Types\UuidType;
 
 return [
     /**
@@ -66,6 +67,7 @@ return [
     'types' => [
         GenericType::class,
         BooleanType::class,
+        UuidType::class,
     ],
 
     /**
